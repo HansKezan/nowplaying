@@ -255,7 +255,10 @@ window.addEventListener("online",()=>{if(!DEMO && store.get("refresh")) poll()})
   }
   if(params.has("code") || params.has("error")){
     history.replaceState(null,"",REDIRECT);
-    if(params.has("error")) return setup("Login was cancelled.");
+    if(params.has("error")){
+      const why = params.get("error"), more = params.get("error_description");
+      return setup("Spotify stopped the login: "+why+(more ? " ("+more+")" : "")+(why === "access_denied" ? ". Tap Agree on Spotify's page, not Cancel." : ". Please try again."));
+    }
     if(!store.get("nonce") || params.get("state") !== store.get("nonce")) return setup("Login didn't match. Please try again.");
     try{await token({grant_type:"authorization_code",code:params.get("code"),redirect_uri:REDIRECT,code_verifier:store.get("verifier")})}
     catch(e){return setup(e.message)}
